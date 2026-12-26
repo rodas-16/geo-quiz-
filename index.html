@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Practice Quiz</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+
+    .quiz-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .timer {
+      font-size: 14px;
+      font-weight: 600;
+      color: #dc2626;
+    }
+
+    h2 {
+      font-size: 20px;
+      color: #1f2937;
+      margin-top: 0;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    button.option-btn {
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button.option-btn:hover:not(:disabled) {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    button.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    button.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback.right-box {
+      background: #dcfce7;
+      color: #14532d;
+      border-left: 4px solid #16a34a;
+    }
+
+    .feedback.wrong-box {
+      background: #fee2e2;
+      color: #7f1d1d;
+      border-left: 4px solid #dc2626;
+    }
+
+    .next-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      display: none;
+    }
+
+    .next-btn:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-card" id="quiz-box">
+    <div class="top-bar">
+      <div class="progress" id="progress">Question 1 of 40</div>
+      <div class="timer" id="timer">Time: 30s</div>
+    </div>
+    <h2 id="question">Question goes here</h2>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn">Next Question</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Which three landform categories are the major features of Earth's surface?",
+        options: ["Hills, valleys, and gorges", "Mountains, plateaus, and plains", "Canyons, deltas, and cliffs", "Basins, capes, and bays"],
+        answer: 1,
+        explanation: "Mountains, plateaus, and plains are the major landform categories, while hills, valleys, and gorges are minor features."
+      },
+      {
+        question: "Why is Africa frequently called a 'plateau continent'?",
+        options: ["It has no coastal plains", "Vast areas are underlain by ancient Precambrian rock plateaus", "It has no river valleys", "Its average elevation is below sea level"],
+        answer: 1,
+        explanation: "Much of Africa consists of old, resistant crystalline rocks that form broad plateaus."
+      },
+      {
+        question: "Which set of major lines of latitude crosses Africa?",
+        options: ["Equator only", "Equator, Tropic of Cancer, and Tropic of Capricorn", "Tropic of Cancer and Arctic Circle", "Equator and Antarctic Circle"],
+        answer: 1,
+        explanation: "Africa's latitudinal span lets the Equator and both tropics cross the continent."
+      },
+      {
+        question: "What are endogenic forces in geomorphology?",
+        options: ["Surface erosion by wind and ice", "Internal tectonic and volcanic forces", "Rainfall runoff only", "Soil compaction by farming"],
+        answer: 1,
+        explanation: "Endogenic forces originate inside the Earth, such as folding, faulting, and volcanism."
+      },
+      {
+        question: "What are exogenic forces?",
+        options: ["Magma intrusion", "External weathering, erosion, transportation, and deposition", "Plate subduction", "Earthquake faulting"],
+        answer: 1,
+        explanation: "Exogenic forces sculpt the surface from above using water, wind, ice, and temperature changes."
+      },
+      {
+        question: "How are fold mountains primarily formed?",
+        options: ["Extension and rifting", "Compressional buckling of rock layers", "Sediment settling in lagoons", "Glacial carving alone"],
+        answer: 1,
+        explanation: "When tectonic plates converge, compression bends and folds rock strata upward."
+      },
+      {
+        question: "Which mountain system in North Africa is a classic example of fold mountains?",
+        options: ["Drakensberg", "Atlas Mountains", "Kilimanjaro Massif", "Tibesti Shield"],
+        answer: 1,
+        explanation: "The Atlas Mountains in northwestern Africa were formed mainly by tectonic compression."
+      },
+      {
+        question: "What are block (fault-block) mountains?",
+        options: ["Uplifted or tilted blocks bounded by faults", "Sand dunes piled by trade winds", "Coral atolls", "River deltas"],
+        answer: 0,
+        explanation: "Faulting can raise blocks (horsts) relative to dropped blocks (grabens)."
+      },
+      {
+        question: "Which East African feature resulted largely from tensional faulting?",
+        options: ["Congo Basin", "East African Rift Valley", "Nile Delta", "Namib Coast"],
+        answer: 1,
+        explanation: "Tensional forces pull crust apart, creating rift valleys flanked by highlands and fault scarps."
+      },
+      {
+        question: "What distinguishes volcanic mountains from fold mountains?",
+        options: ["They form only underwater", "They build up from extruded lava, ash, and pyroclastic material", "They contain no igneous rock", "They only occur in deserts"],
+        answer: 1,
+        explanation: "Volcanic mountains grow from accumulated volcanic ejecta and lava flows."
+      },
+      {
+        question: "Mount Kilimanjaro and Mount Kenya are best classified as:",
+        options: ["Fold mountains", "Volcanic mountains", "Playa basins", "Coastal bars"],
+        answer: 1,
+        explanation: "Both are prominent East African volcanic peaks associated with rift-related volcanism."
+      },
+      {
+        question: "What are residual (denudation) mountains?",
+        options: ["New lava cones", "Remnants left after surrounding softer rock erodes away", "Undersea trenches", "Folded limestone arches"],
+        answer: 1,
+        explanation: "Resistant rock masses remain standing after prolonged erosion lowers adjacent areas."
+      },
+      {
+        question: "What is a tectonic (intermontane) plateau?",
+        options: ["A flat sand sheet", "A high tableland uplifted by Earth movements, often near mountains", "A tidal mudflat", "A submerged trench"],
+        answer: 1,
+        explanation: "Tectonic plateaus are elevated by internal crustal uplift."
+      },
+      {
+        question: "What is a lava (basalt) plateau?",
+        options: ["Formed by repeated fluid lava flows covering wide areas", "Formed by wind-blown loess only", "A sunken coral reef", "A limestone cave"],
+        answer: 0,
+        explanation: "Extensive basaltic eruptions can bury relief and create broad step-like lava plateaus."
+      },
+      {
+        question: "Which Ethiopian feature is closely tied to highland plateau uplift and volcanism?",
+        options: ["Ethiopian Highlands", "Kalahari Pan", "Okavango Delta", "Cape Peninsula"],
+        answer: 0,
+        explanation: "The Ethiopian Highlands form a major part of the East African highland plateau system."
+      },
+      {
+        question: "What is a dissected plateau?",
+        options: ["A plateau deeply cut by rivers and valleys", "A newly formed volcano", "A coastal lagoon", "A glacier tongue"],
+        answer: 0,
+        explanation: "Running water carves canyons and gorges into an upland, turning it into a dissected plateau."
+      },
+      {
+        question: "Which type of plain is built primarily by river deposits?",
+        options: ["Alluvial plain", "Horst plain", "Caldera", "Escarpment"],
+        answer: 0,
+        explanation: "Alluvial plains form where rivers deposit silt, sand, and gravel over time."
+      },
+      {
+        question: "Why are coastal plains in much of Africa relatively narrow?",
+        options: ["Plateaus often rise fairly close to the coast", "Africa has no oceans", "Glaciers block every shoreline", "Deserts prevent waves"],
+        answer: 0,
+        explanation: "Escarpments and plateau margins frequently limit the width of Africa's coastal lowlands."
+      },
+      {
+        question: "In the Sahara, what is an erg?",
+        options: ["A rocky gravel plain", "A vast sea of wind-blown sand dunes", "A volcanic crater", "A freshwater swamp"],
+        answer: 1,
+        explanation: "Ergs are extensive sand seas dominated by dunes."
+      },
+      {
+        question: "In the Sahara, what is a reg?",
+        options: ["A stony or gravel-covered desert surface", "A tropical rainforest", "A glacial moraine", "A coral island"],
+        answer: 0,
+        explanation: "Regs (serir) are desert pavements where fine sand has been blown away, leaving pebbles and gravel."
+      },
+      {
+        question: "What is a hamada?",
+        options: ["A bare, rocky desert plateau", "A river mouth delta", "A volcanic plug", "A salt marsh"],
+        answer: 0,
+        explanation: "Hamadas are flat, wind-scoured bedrock surfaces in arid regions."
+      },
+      {
+        question: "What is a wadi?",
+        options: ["A dry valley or riverbed that carries water only occasionally", "A permanent ice cap", "A fault-block peak", "A submarine ridge"],
+        answer: 0,
+        explanation: "Wadis are ephemeral watercourses common in arid and semi-arid landscapes."
+      },
+      {
+        question: "How do rift valley lakes typically differ in shape from structural basin lakes?",
+        options: ["Rift lakes are usually long and narrow; basin lakes are broader/more rounded", "Rift lakes are always saltwater", "Basin lakes only form on mountaintops", "There is no difference"],
+        answer: 0,
+        explanation: "Fault troughs produce elongated lakes, whereas broad depressions hold wider basin lakes."
+      },
+      {
+        question: "Which lake is a classic example of a basin (downwarped) lake in East Africa?",
+        options: ["Lake Victoria", "Lake Tanganyika", "Lake Malawi", "Lake Turkana"],
+        answer: 0,
+        explanation: "Lake Victoria sits in a broad sag between rift branches rather than a single narrow fault trough."
+      },
+      {
+        question: "Which lake lies within the western branch of the East African Rift System?",
+        options: ["Lake Tanganyika", "Lake Chad", "Lake Tana", "Lake Ngami"],
+        answer: 0,
+        explanation: "Lake Tanganyika is a deep, elongated rift lake in the Western Rift."
+      },
+      {
+        question: "What is an escarpment?",
+        options: ["A steep slope or cliff separating two leveling surfaces", "A flat alluvial fan", "A sandbar across a bay", "A glacial tarn"],
+        answer: 0,
+        explanation: "Escarpments mark abrupt elevation drops, often along fault lines or eroded plateau edges."
+      },
+      {
+        question: "What is a basin in landform geography?",
+        options: ["A low-lying depression surrounded by higher land", "A narrow ridge between two valleys", "A volcanic cone", "A coastal spit"],
+        answer: 0,
+        explanation: "Structural and drainage basins collect sediments and runoff from surrounding uplands."
+      },
+      {
+        question: "Which major African drainage/structural feature occupies central Africa?",
+        options: ["Congo Basin", "Atlas Trench", "Drakensberg Escarpment", "Afar Horst"],
+        answer: 0,
+        explanation: "The Congo Basin is a vast low-lying interior depression drained by the Congo River system."
+      },
+      {
+        question: "What is a gorge or canyon?",
+        options: ["A deep, narrow valley with steep sides, often cut by a river", "A wide, flat coastal shelf", "A dome of wind-blown silt", "A coral lagoon"],
+        answer: 0,
+        explanation: "Downcutting by energetic rivers over long periods carves gorges and canyons."
+      },
+      {
+        question: "Which landform is created where a river deposits sediment at its mouth?",
+        options: ["Delta", "Horst", "Cirque", "Yardang"],
+        answer: 0,
+        explanation: "Deltas build outward where slowing river water drops load faster than currents remove it."
+      },
+      {
+        question: "What is weathering?",
+        options: ["Breakdown and decay of rocks in place", "Transport of boulders by glaciers", "Lava cooling on the surface", "Subduction of oceanic crust"],
+        answer: 0,
+        explanation: "Weathering disintegrates or decomposes rock without bulk transport."
+      },
+      {
+        question: "Which process is an example of mechanical (physical) weathering?",
+        options: ["Frost wedging in cracks", "Carbonation dissolving limestone", "Hydrolysis of feldspar", "Oxidation of iron"],
+        answer: 0,
+        explanation: "Freeze-thaw expansion physically fractures rock without changing its chemical makeup."
+      },
+      {
+        question: "Which process is an example of chemical weathering?",
+        options: ["Thermal expansion alone", "Solution/carbonation altering minerals", "Abrasion by windblown sand", "Rockfall from a cliff"],
+        answer: 1,
+        explanation: "Chemical weathering transforms minerals into new compounds."
+      },
+      {
+        question: "What is mass wasting (mass movement)?",
+        options: ["Downslope movement of soil and rock mainly under gravity", "Evaporation from lakes", "Plate divergence", "Coral growth"],
+        answer: 0,
+        explanation: "Landslides, slumps, and creep move regolith downhill under gravity."
+      },
+      {
+        question: "Which region is known for the Drakensberg escarpment?",
+        options: ["Southern Africa", "Horn of Africa", "Maghreb", "Sahel"],
+        answer: 0,
+        explanation: "The Drakensberg forms a dramatic edge along southeastern Southern Africa."
+      },
+      {
+        question: "What is the Sahel mainly known for in relation to Africa's zones?",
+        options: ["A semi-arid transition zone south of the Sahara", "A high alpine glacier belt", "A deep ocean trench", "A volcanic island arc"],
+        answer: 0,
+        explanation: "The Sahel bridges the arid Sahara and wetter savanna regions to the south."
+      },
+      {
+        question: "How does elevation generally affect temperature on high plateaus and mountains?",
+        options: ["Temperature generally decreases as elevation increases", "Temperature increases rapidly with altitude", "Elevation has no effect on temperature", "High peaks are always hotter than valleys"],
+        answer: 0,
+        explanation: "Thinner air at higher altitudes holds less heat, producing cooler highland climates."
+      },
+      {
+        question: "Why is the Afar Triangle geologically significant in Northeast Africa?",
+        options: ["It is a triple-junction rift zone with active faulting and volcanism", "It is a glaciated shield", "It is a coral atoll", "It has no tectonic activity"],
+        answer: 0,
+        explanation: "Afar sits where the Red Sea, Gulf of Aden, and Main Ethiopian Rift systems meet."
+      },
+      {
+        question: "What is a peneplain?",
+        options: ["A nearly flat plain produced by long-term erosion", "A steep volcanic crater rim", "A faulted mountain block", "A deep marine trench"],
+        answer: 0,
+        explanation: "Prolonged denudation can wear uplands down to gentle, low-relief surfaces."
+      },
+      {
+        question: "Which practice best helps students study landform terms from Unit 1?",
+        options: ["Memorizing random letters without context", "Pairing each landform with its formation process and a real African example", "Skipping map locations", "Ignoring differences between internal and external forces"],
+        answer: 1,
+        explanation: "Connecting process, shape, and location makes Geography questions much easier to recall."
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let timeLeft = 30;
+    let timerId = null;
+
+    const progressEl = document.getElementById("progress");
+    const timerEl = document.getElementById("timer");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const quizBox = document.getElementById("quiz-box");
+
+    function startTimer() {
+      clearInterval(timerId);
+      timeLeft = 30;
+      timerEl.textContent = `Time: ${timeLeft}s`;
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Time: ${timeLeft}s`;
+
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleTimeout() {
+      const current = questions[currentIndex];
+      const allButtons = optionsEl.querySelectorAll("button");
+
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === current.answer) {
+          btn.classList.add("correct");
+        }
+      });
+
+      feedbackEl.classList.add("wrong-box");
+      feedbackEl.innerHTML = `<strong>Time's up!</strong> ${current.explanation}`;
+      feedbackEl.style.display = "block";
+      nextBtn.style.display = "block";
+      nextBtn.textContent =
+        currentIndex === questions.length - 1 ? "See Final Score" : "Next Question";
+    }
+
+    function loadQuestion() {
+      const current = questions[currentIndex];
+      progressEl.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+      questionEl.textContent = current.question;
+      optionsEl.innerHTML = "";
+      feedbackEl.style.display = "none";
+      feedbackEl.className = "feedback";
+      nextBtn.style.display = "none";
+
+      current.options.forEach((optionText, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = optionText;
+        btn.onclick = () => checkAnswer(index, btn);
+        optionsEl.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function checkAnswer(selectedIndex, clickedBtn) {
+      clearInterval(timerId);
+      const current = questions[currentIndex];
+      const allButtons = optionsEl.querySelectorAll("button");
+
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === current.answer) {
+          btn.classList.add("correct");
+        }
+      });
+
+      if (selectedIndex === current.answer) {
+        score++;
+        feedbackEl.classList.add("right-box");
+        feedbackEl.innerHTML = `<strong>Correct!</strong> ${current.explanation}`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        feedbackEl.classList.add("wrong-box");
+        feedbackEl.innerHTML = `<strong>Wrong.</strong> ${current.explanation}`;
+      }
+
+      feedbackEl.style.display = "block";
+      nextBtn.style.display = "block";
+      nextBtn.textContent =
+        currentIndex === questions.length - 1 ? "See Final Score" : "Next Question";
+    }
+
+    nextBtn.onclick = () => {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        loadQuestion();
+      } else {
+        clearInterval(timerId);
+        const percentage = Math.round((score / questions.length) * 100);
+        quizBox.innerHTML = `
+          <h2>Quiz Complete!</h2>
+          <p style="font-size: 18px;">Your score: <strong>${score} / ${questions.length} (${percentage}%)</strong></p>
+          <button class="next-btn" style="display:block;" onclick="location.reload()">Try Again</button>
+        `;
+      }
+    };
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>
